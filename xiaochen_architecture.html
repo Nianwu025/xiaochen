@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>小琛智能体系统架构图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "SF Pro SC", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f8f9fa; padding: 32px; color: #1a1a2e; }
+  .container { max-width: 1100px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 40px; }
+  h1 { text-align: center; font-size: 22px; font-weight: 700; margin-bottom: 6px; color: #1a1a2e; }
+  .subtitle { text-align: center; font-size: 13px; color: #888; margin-bottom: 32px; }
+
+  /* Layer structure */
+  .layer { margin-bottom: 20px; border-radius: 12px; padding: 16px 20px; }
+  .layer-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .layer-title .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Channel Layer */
+  .channel-layer { background: #f0f4ff; border: 1px solid #d0dbff; }
+  .channel-layer .layer-title { color: #4361ee; }
+  .channel-layer .dot { background: #4361ee; }
+  .channel-boxes { display: flex; gap: 10px; flex-wrap: wrap; }
+  .channel-box { background: white; border: 1px solid #d0dbff; border-radius: 8px; padding: 10px 16px; font-size: 13px; font-weight: 600; color: #4361ee; flex: 1; min-width: 100px; text-align: center; }
+  .channel-box small { display: block; font-weight: 400; font-size: 11px; color: #8898c8; margin-top: 2px; }
+
+  /* Message Bus */
+  .bus-layer { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; padding: 12px 20px; display: flex; align-items: center; justify-content: center; gap: 24px; margin-bottom: 20px; }
+  .bus-label { color: white; font-weight: 700; font-size: 13px; letter-spacing: 1px; }
+  .bus-queue { background: rgba(255,255,255,0.2); border-radius: 6px; padding: 6px 14px; color: white; font-size: 12px; font-weight: 500; }
+
+  /* Three Pipelines */
+  .pipelines { display: flex; gap: 14px; margin-bottom: 20px; }
+  .pipeline { flex: 1; border-radius: 12px; padding: 16px; border: 2px solid; }
+  .pipeline-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .pipeline-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .pipeline-steps { font-size: 11px; line-height: 1.8; color: #444; }
+  .pipeline-steps .step { display: flex; align-items: flex-start; gap: 6px; }
+  .pipeline-steps .step-num { background: #eee; color: #666; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; flex-shrink: 0; margin-top: 2px; }
+
+  .passive { border-color: #22c55e; background: #f0fdf4; }
+  .passive .pipeline-title { color: #16a34a; }
+  .passive .pipeline-badge { background: #dcfce7; color: #16a34a; }
+  .passive .step-num { background: #dcfce7; color: #16a34a; }
+
+  .proactive { border-color: #f59e0b; background: #fffbeb; }
+  .proactive .pipeline-title { color: #d97706; }
+  .proactive .pipeline-badge { background: #fef3c7; color: #d97706; }
+  .proactive .step-num { background: #fef3c7; color: #d97706; }
+
+  .drift { border-color: #a855f7; background: #faf5ff; }
+  .drift .pipeline-title { color: #9333ea; }
+  .drift .pipeline-badge { background: #f3e8ff; color: #9333ea; }
+  .drift .step-num { background: #f3e8ff; color: #9333ea; }
+
+  /* Core Layer */
+  .core-layer { background: #fef2f2; border: 1px solid #fecaca; }
+  .core-layer .layer-title { color: #dc2626; }
+  .core-layer .dot { background: #dc2626; }
+  .core-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .core-box { background: white; border: 1px solid #fecaca; border-radius: 8px; padding: 10px; text-align: center; }
+  .core-box .name { font-size: 12px; font-weight: 700; color: #dc2626; }
+  .core-box .desc { font-size: 10px; color: #888; margin-top: 3px; }
+
+  /* Memory Layer */
+  .memory-layer { background: #f0fdfa; border: 1px solid #99f6e4; }
+  .memory-layer .layer-title { color: #0d9488; }
+  .memory-layer .dot { background: #0d9488; }
+  .memory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .memory-box { background: white; border: 1px solid #99f6e4; border-radius: 8px; padding: 10px; }
+  .memory-box .name { font-size: 12px; font-weight: 700; color: #0d9488; }
+  .memory-box .items { font-size: 10px; color: #666; margin-top: 4px; line-height: 1.6; }
+  .memory-box .items span { background: #f0fdfa; padding: 1px 5px; border-radius: 3px; margin: 1px; display: inline-block; }
+
+  /* Tool Layer */
+  .tool-layer { background: #fffbeb; border: 1px solid #fde68a; }
+  .tool-layer .layer-title { color: #d97706; }
+  .tool-layer .dot { background: #d97706; }
+  .tool-grid { display: flex; gap: 10px; }
+  .tool-group { flex: 1; background: white; border: 1px solid #fde68a; border-radius: 8px; padding: 10px; }
+  .tool-group .group-title { font-size: 11px; font-weight: 700; color: #d97706; margin-bottom: 6px; }
+  .tool-tag { display: inline-block; font-size: 10px; background: #fffbeb; border: 1px solid #fde68a; padding: 2px 7px; border-radius: 4px; margin: 2px; color: #92400e; }
+
+  /* LLM Layer */
+  .llm-layer { background: #fdf2f8; border: 1px solid #fbcfe8; }
+  .llm-layer .layer-title { color: #db2777; }
+  .llm-layer .dot { background: #db2777; }
+  .llm-grid { display: flex; gap: 10px; }
+  .llm-box { flex: 1; background: white; border: 1px solid #fbcfe8; border-radius: 8px; padding: 10px; text-align: center; }
+  .llm-box .model { font-size: 12px; font-weight: 700; color: #db2777; }
+  .llm-box .use { font-size: 10px; color: #888; margin-top: 3px; }
+  .llm-box .dim { font-size: 9px; color: #aaa; margin-top: 2px; }
+
+  /* Bottom note */
+  .bottom-note { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid #eee; }
+  .bottom-note .left { font-size: 11px; color: #888; }
+  .bottom-note .right { font-size: 11px; color: #aaa; }
+  .tech-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .tech-tag { font-size: 10px; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 3px 8px; border-radius: 4px; color: #475569; }
+
+  /* Subagent */
+  .subagent-layer { background: #f8fafc; border: 1px solid #e2e8f0; }
+  .subagent-layer .layer-title { color: #475569; }
+  .subagent-layer .dot { background: #475569; }
+  .subagent-grid { display: flex; gap: 10px; }
+  .subagent-box { flex: 1; background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; text-align: center; }
+  .subagent-box .name { font-size: 12px; font-weight: 700; color: #475569; }
+  .subagent-box .desc { font-size: 10px; color: #888; margin-top: 3px; }
+
+  .arrow-down { text-align: center; color: #ccc; font-size: 18px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>基于多层记忆架构的自主探索Agent</h1>
+  <p class="subtitle">三条处理流水线 | 多层记忆架构 | 15+ 工具集成 | 懒加载工具发现</p>
+
+  <!-- Channel Layer -->
+  <div class="layer channel-layer">
+    <div class="layer-title"><span class="dot"></span>通道层 Channel Adapters</div>
+    <div class="channel-boxes">
+      <div class="channel-box">飞书/Lark<small>WebSocket + 看门狗</small></div>
+      <div class="channel-box">CLI / TUI<small>本地调试</small></div>
+      <div class="channel-box">IPC<small>进程间通信</small></div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Three Pipelines -->
+  <div class="pipelines">
+    <div class="pipeline passive">
+      <div class="pipeline-title">
+        <span class="pipeline-badge">主</span>
+        被动回复流水线
+      </div>
+      <div class="pipeline-steps">
+        <div class="step"><span class="step-num">1</span>ContextStore.prepare() 构建上下文</div>
+        <div class="step"><span class="step-num">2</span>EventBus.emit(BeforeReasoning) 拦截干预</div>
+        <div class="step"><span class="step-num">3</span>PromptBuilder.render() 系统提示词组装</div>
+        <div class="step"><span class="step-num">4</span>Reasoner.run_turn() LLM + 工具循环</div>
+        <div class="step"><span class="step-num">5</span>ResponseParser 解析响应</div>
+        <div class="step"><span class="step-num">6</span>ContextStore.commit() 持久化 + 发送</div>
+      </div>
+    </div>
+
+    <div class="pipeline proactive">
+      <div class="pipeline-title">
+        <span class="pipeline-badge">主</span>
+        主动获取流水线
+      </div>
+      <div class="pipeline-steps">
+        <div class="step"><span class="step-num">1</span>Sensor 能量/可中断性检测</div>
+        <div class="step"><span class="step-num">2</span>AnyActionGate 配额 + 概率门控</div>
+        <div class="step"><span class="step-num">3</span>DataGateway 并行预取告警/内容/上下文</div>
+        <div class="step"><span class="step-num">4</span>Judge 六维评分决策</div>
+        <div class="step"><span class="step-num">5</span>LLM 分类 interesting/not</div>
+        <div class="step"><span class="step-num">6</span>message_push 推送 + ACK 管理</div>
+      </div>
+    </div>
+
+    <div class="pipeline drift">
+      <div class="pipeline-title">
+        <span class="pipeline-badge">自</span>
+        自主漂移流水线
+      </div>
+      <div class="pipeline-steps">
+        <div class="step"><span class="step-num">1</span>扫描 drift/skills/ 可用技能</div>
+        <div class="step"><span class="step-num">2</span>加载长期记忆 + 技能列表</div>
+        <div class="step"><span class="step-num">3</span>自主执行工具循环 (max 20步)</div>
+        <div class="step"><span class="step-num">4</span>强制着陆机制 (逐步限制工具)</div>
+        <div class="step"><span class="step-num">5</span>可选推送一条消息</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Layer -->
+  <div class="layer core-layer">
+    <div class="layer-title"><span class="dot"></span>核心引擎层 Core Engine</div>
+    <div class="core-grid">
+      <div class="core-box">
+        <div class="name">AgentLoop</div>
+        <div class="desc">运行时入口<br>超时/中断管理</div>
+      </div>
+      <div class="core-box">
+        <div class="name">CoreRunner</div>
+        <div class="desc">路由分发<br>内部事件 vs 普通消息</div>
+      </div>
+      <div class="core-box">
+        <div class="name">AgentCore</div>
+        <div class="desc">编排器<br>prepare/execute/commit</div>
+      </div>
+      <div class="core-box">
+        <div class="name">Reasoner</div>
+        <div class="desc">LLM 工具循环<br>渐进式 Prompt 裁剪</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Memory Layer -->
+  <div class="layer memory-layer">
+    <div class="layer-title"><span class="dot"></span>记忆层 Memory System (多层架构)</div>
+    <div class="memory-grid">
+      <div class="memory-box">
+        <div class="name">存储层 MemoryStore2</div>
+        <div class="items">
+          <span>SQLite</span> <span>1024维向量</span> <span>sqlite-vec KNN</span>
+          <span>content_hash 去重</span> <span>4种记忆类型</span>
+        </div>
+      </div>
+      <div class="memory-box">
+        <div class="name">检索层 Retriever</div>
+        <div class="items">
+          <span>HyDE 语义增强</span> <span>QueryRewriter</span>
+          <span>热度衰减</span> <span>置信度标注</span> <span>字符预算控制</span>
+        </div>
+      </div>
+      <div class="memory-box">
+        <div class="name">整合层 Consolidation</div>
+        <div class="items">
+          <span>会话批量提取</span> <span>语义去重 0.92</span>
+          <span>替换追踪</span> <span>SufficiencyChecker</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Tool Layer -->
+  <div class="layer tool-layer">
+    <div class="layer-title"><span class="dot"></span>工具层 Tool System (懒加载 + 动态发现)</div>
+    <div class="tool-grid">
+      <div class="tool-group">
+        <div class="group-title">常驻工具 (always_on)</div>
+        <span class="tool-tag">web_fetch</span>
+        <span class="tool-tag">web_search</span>
+        <span class="tool-tag">read_image_vision</span>
+        <span class="tool-tag">recall_memory</span>
+        <span class="tool-tag">memorize</span>
+        <span class="tool-tag">forget_memory</span>
+        <span class="tool-tag">shell</span>
+      </div>
+      <div class="tool-group">
+        <div class="group-title">延迟加载工具 (deferred)</div>
+        <span class="tool-tag">spawn / spawn_manage</span>
+        <span class="tool-tag">schedule</span>
+        <span class="tool-tag">write_file / edit_file</span>
+        <span class="tool-tag">message_push</span>
+        <span class="tool-tag">fetch_messages</span>
+      </div>
+      <div class="tool-group">
+        <div class="group-title">元工具 + 扩展</div>
+        <span class="tool-tag">tool_search (动态发现)</span>
+        <span class="tool-tag">MCP 协议挂载</span>
+        <span class="tool-tag">风险分级管控</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- LLM Layer -->
+  <div class="layer llm-layer">
+    <div class="layer-title"><span class="dot"></span>模型层 LLM Provider (多模型策略)</div>
+    <div class="llm-grid">
+      <div class="llm-box">
+        <div class="model">DeepSeek-V4-Flash</div>
+        <div class="use">主推理 + 工具调用</div>
+        <div class="dim">reasoning_content / thinking</div>
+      </div>
+      <div class="llm-box">
+        <div class="model">Qwen-Flash</div>
+        <div class="use">轻量任务 (记忆/检索/改写)</div>
+        <div class="dim">低延迟 / 低成本</div>
+      </div>
+      <div class="llm-box">
+        <div class="model">Qwen-VL-Plus</div>
+        <div class="use">视觉理解</div>
+        <div class="dim">多模态图像输入</div>
+      </div>
+      <div class="llm-box">
+        <div class="model">text-embedding-v3</div>
+        <div class="use">语义向量</div>
+        <div class="dim">1024维 / DashScope</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">▼</div>
+
+  <!-- Subagent Layer -->
+  <div class="layer subagent-layer">
+    <div class="layer-title"><span class="dot"></span>子代理层 SubAgent System</div>
+    <div class="subagent-grid">
+      <div class="subagent-box">
+        <div class="name">SpawnTool</div>
+        <div class="desc">任务委派 / 同步+异步</div>
+      </div>
+      <div class="subagent-box">
+        <div class="name">DelegationPolicy</div>
+        <div class="desc">复杂度评估 / 最大并发控制</div>
+      </div>
+      <div class="subagent-box">
+        <div class="name">Profile 体系</div>
+        <div class="desc">research / scripting / general</div>
+      </div>
+      <div class="subagent-box">
+        <div class="name">Loop Guard</div>
+        <div class="desc">max 30步 / 循环检测 / 结果裁剪</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom -->
+  <div class="tech-tags">
+    <span class="tech-tag">Python 3.11</span>
+    <span class="tech-tag">asyncio</span>
+    <span class="tech-tag">OpenAI-compatible API</span>
+    <span class="tech-tag">SQLite + sqlite-vec</span>
+    <span class="tech-tag">MCP (Model Context Protocol)</span>
+    <span class="tech-tag">SSRF 防护</span>
+    <span class="tech-tag">FastAPI Dashboard</span>
+    <span class="tech-tag">pyright 类型检查</span>
+    <span class="tech-tag">pytest 测试</span>
+    <span class="tech-tag">GitHub Actions CI</span>
+  </div>
+
+</div>
+</body>
+</html>
